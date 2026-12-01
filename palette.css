@@ -1,0 +1,98 @@
+/* Палитра «Чёрный/золото» для сайтов, собранных скиллом «Вайб-сайт»
+   (стили «Лайт» и «Продающий», файлы style-lite.css / style-prod.css).
+
+   Подключается последним в index.html, поверх стилей каркаса.
+   Все цвета – в одном месте, ниже. Меняете токен – меняется весь сайт. */
+
+:root {
+  /* --- токены палитры --- */
+  --pz-canvas: #1b1f23;      /* фон страницы: графит */
+  --pz-surface: #252a2f;     /* карточки, панели */
+  --pz-ink: #f7e8bd;         /* основной текст: светлое золото */
+  --pz-ink-soft: #d3c49b;    /* вторичный текст и подписи */
+  --pz-accent: #d19352;      /* медь: кнопки, заголовки, линии, рамки фото */
+  --pz-accent-ink: #1b1409;  /* текст на медной кнопке */
+  --pz-gold: #ffe6a3;        /* блик пробегающей волны */
+
+  /* --- перевод токенов в переменные каркаса --- */
+  --c-canvas: var(--pz-canvas);
+  --c-surface: var(--pz-surface);
+  --c-ink: var(--pz-ink);
+  --c-ink-soft: var(--pz-ink-soft);
+  --c-accent: var(--pz-accent);
+  --c-accent-ink: var(--pz-accent-ink);
+  --c-accent-deep: var(--pz-accent);
+
+  /* линии и обводки по всему сайту – медные, полупрозрачные */
+  --hair: color-mix(in srgb, var(--pz-accent) 60%, transparent);
+}
+
+/* 1. Заголовки – медные. h1 главной страницы держим отдельным правилом:
+      у него своя специфичность в каркасе. */
+.s-hero h1,
+main h2,
+main h3,
+.s-widget__title,
+.s-faq summary,
+.s-board__title { color: var(--pz-accent); }
+
+/* 2. Обводка фото – тоже медная: галерея проектов/работ и фото первого экрана */
+.s-photos img,
+.s-hero__photo img { border: 1px solid var(--pz-accent); }
+
+/* 3. Ховер на фото: лёгкий наезд, свечение по контуру, глубже тень,
+      подпись под фото подсвечивается. Только для мыши – на тач-экранах не дёргается. */
+.s-photos img,
+.s-hero__photo img {
+  transition: transform .4s cubic-bezier(.2, .7, .3, 1), box-shadow .4s ease, filter .4s ease;
+}
+
+.s-photos figcaption,
+.s-hero__photo figcaption { transition: color .3s ease; }
+
+@media (hover: hover) and (pointer: fine) {
+  .s-photos img:hover,
+  .s-hero__photo img:hover {
+    transform: scale(1.025);
+    filter: saturate(1.06);
+    box-shadow:
+      0 24px 48px -22px rgb(0 0 0 / .85),
+      0 0 0 3px color-mix(in srgb, var(--pz-accent) 45%, transparent);
+  }
+
+  .s-photos figure:hover figcaption,
+  .s-hero__photo:hover figcaption { color: var(--pz-accent); }
+}
+
+/* 4. Первый экран: рамки калькулятора/записи, чипы, левая рейка – в цвет кнопки */
+.s-hero .s-widget { border-color: var(--pz-accent); }
+.s-hero .s-widget .s-total { border-top-color: var(--pz-accent); }
+.s-hero .s-chip { border-color: var(--pz-accent); }
+.s-hero .s-hero__photo img { border-color: var(--pz-accent); }
+.s-hero .s-hero__text { border-left: 2px solid var(--pz-accent); padding-left: clamp(18px, 2vw, 28px); }
+.s-bar.is-scrolled { box-shadow: 0 1px 0 var(--pz-accent); }
+.s-foot { border-top-color: var(--pz-accent); }
+
+/* 5. Золотая пробегающая волна по главным кнопкам.
+      Два слоя фона: блик поверх меди; двигаем блик, цвет кнопки остаётся.
+      Призрачные кнопки (.s-btn--ghost) не трогаем – у них нет заливки. */
+.s-btn:not(.s-btn--ghost) {
+  background-image:
+    linear-gradient(105deg, transparent 38%, rgb(255 230 163 / .45) 47%, var(--pz-gold) 50%, rgb(255 230 163 / .45) 53%, transparent 62%),
+    linear-gradient(var(--pz-accent), var(--pz-accent));
+  background-size: 260% 100%, 100% 100%;
+  background-position: 160% 0, 0 0;
+  background-repeat: no-repeat;
+  animation: pz-gold-wave 4.4s linear infinite;
+}
+
+@keyframes pz-gold-wave {
+  0% { background-position: 160% 0, 0 0; }
+  55%, 100% { background-position: -160% 0, 0 0; }
+}
+
+/* 6. Кому анимация мешает – выключаем движение, цвета остаются */
+@media (prefers-reduced-motion: reduce) {
+  .s-btn:not(.s-btn--ghost) { animation: none; background-image: none; }
+  .s-photos img, .s-hero__photo img { transition: none; }
+}
